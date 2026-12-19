@@ -15,6 +15,9 @@ uv python pin 3.13
 uv pip install pebble-tool
 .venv/bin/pebble sdk install latest
 
+# A C compiler for the desktop tests (bin/test), so Xcode isn't needed
+uv pip install ziglang
+
 ```
 
 License

@@ -1,5 +1,8 @@
 #include <pebble.h>
 
+#include "band.h"
+#include "zones.h"
+
 // Pixels to push the seconds down so their baseline lines up with HH:MM.
 // Pebble has no font-baseline API; tuned by eye on the gabbro emulator.
 #define SECONDS_BASELINE_OFFSET 28
@@ -29,6 +32,11 @@ static char s_hours_minutes[sizeof("00:00")];
 static char s_seconds[sizeof(".00")];
 static bool s_show_seconds;
 
+// The outer band only changes on the hour (all zones have whole-hour offsets),
+// so it is rendered into a bitmap once and reused.
+static GBitmap *s_band;
+static int32_t s_band_hour = -1;  // UTC hours since the epoch the band shows.
+
 static GSize prv_text_size(const char *text, GFont font, GRect box) {
   return graphics_text_layout_get_content_size(text, font, box, GTextOverflowModeWordWrap,
                                                GTextAlignmentLeft);
@@ -38,8 +46,31 @@ static void prv_draw_text(GContext *ctx, const char *text, GFont font, GRect box
   graphics_draw_text(ctx, text, font, box, GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
 }
 
+static void prv_render_band(GContext *ctx, time_t now) {
+  ZoneReading zones[ZONE_COUNT];
+  zones_read(now, zones);
+
+  uint16_t start_ms;
+  time_t start_s = time_ms(NULL, &start_ms);
+  band_render(s_band, ctx, s_theme->background, s_theme->foreground, s_theme->background, zones);
+  uint16_t end_ms;
+  time_t end_s = time_ms(NULL, &end_ms);
+  APP_LOG(APP_LOG_LEVEL_INFO, "Band rendered in %d ms",
+          (int)((end_s - start_s) * 1000 + end_ms - start_ms));
+
+  s_band_hour = now / 3600;
+}
+
 static void prv_time_layer_update(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
+
+  if (s_band) {
+    time_t now = time(NULL);
+    if (now / 3600 != s_band_hour) {
+      prv_render_band(ctx, now);
+    }
+    graphics_draw_bitmap_in_rect(ctx, s_band, bounds);
+  }
 
   GSize hm = prv_text_size(s_hours_minutes, s_hours_minutes_font, bounds);
   // Always reserve room for the seconds, so HH:MM doesn't move when they appear.
@@ -92,6 +123,7 @@ static void prv_window_load(Window *window) {
   s_hours_minutes_font = fonts_get_system_font(FONT_KEY_ROBOTO_BOLD_SUBSET_49);
   s_seconds_font = fonts_get_system_font(FONT_KEY_ROBOTO_CONDENSED_21);
 
+  s_band = band_create(layer_get_bounds(window_layer).size);
   s_time_layer = layer_create(layer_get_bounds(window_layer));
   layer_set_update_proc(s_time_layer, prv_time_layer_update);
   layer_add_child(window_layer, s_time_layer);
@@ -99,6 +131,8 @@ static void prv_window_load(Window *window) {
 
 static void prv_window_unload(Window *window) {
   layer_destroy(s_time_layer);
+  gbitmap_destroy(s_band);
+  s_band = NULL;
 }
 
 static void prv_init(void) {

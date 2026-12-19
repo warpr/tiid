@@ -1,0 +1,11 @@
+#!/bin/zsh
+
+# Desktop tests for the Pebble-independent code. Uses zig as the C compiler,
+# installed into the project venv (uv pip install ziglang), so no Xcode is needed.
+
+cd "${0:A:h}/.."
+
+mkdir -p build/test
+.venv/bin/python -m ziglang cc -std=c11 -Wall -Wextra -Werror \
+  -o build/test/zones_test src/c/zones.c test/zones_test.c &&
+  build/test/zones_test
