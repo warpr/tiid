@@ -1,6 +1,6 @@
 # tiid
 
-A Pebble watchapp/watchface written in C using the Pebble SDK.
+A Pebble watchface written in C using the Pebble SDK.
 
 ## Building & running
 
@@ -29,7 +29,7 @@ the source to one display.
 ## Project layout
 
 ```
-src/c/           C source for the watchapp
+src/c/           C source for the watchface
 src/pkjs/        PebbleKit JS (phone-side) source, if any
 worker_src/c/    Background worker source, if any
 resources/       Images, fonts, and other bundled resources
@@ -37,8 +37,8 @@ package.json     Project metadata (UUID, platforms, resources, message keys)
 wscript          Build rules — usually no need to edit
 ```
 
-By default this project is configured as a watchapp. To make it a watchface,
-set `pebble.watchapp.watchface` to `true` in `package.json`.
+This project is configured as a watchface (`pebble.watchapp.watchface` is
+`true` in `package.json`) and targets only gabbro (Pebble Round 2).
 
 ## Documentation
 

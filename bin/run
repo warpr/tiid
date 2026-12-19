@@ -2,4 +2,4 @@
 
 cd "${0:A:h}/.."
 
-.venv/bin/pebble install --emulator chalk
+.venv/bin/pebble install --emulator gabbro
