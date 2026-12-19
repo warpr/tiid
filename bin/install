@@ -1,0 +1,9 @@
+#!/bin/zsh
+
+cd "${0:A:h}/.."
+
+# PHONE_IP=10.237.0.45
+# .venv/bin/pebble install --phone "$PHONE_IP" --logs
+
+.venv/bin/pebble install --adb --logs
+
