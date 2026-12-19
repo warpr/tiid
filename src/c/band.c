@@ -2,16 +2,16 @@
 
 // Band geometry, in pixels from the centre of the display. The band runs from
 // BAND_INNER_RADIUS out to the edge of the display.
-#define BAND_INNER_RADIUS 106
-#define BAND_PADDING 5
+#define BAND_INNER_RADIUS 94
+#define BAND_PADDING 9
 
-// Gothic 24 Bold: capitals and digits are CAP_HEIGHT rows tall, starting
+// Gothic 28 Bold: capitals and digits are CAP_HEIGHT rows tall, starting
 // CAP_TOP rows below the top of the text box. Measured on the gabbro emulator.
-#define BAND_FONT FONT_KEY_GOTHIC_24_BOLD
+#define BAND_FONT FONT_KEY_GOTHIC_28_BOLD
 #define CAP_TOP 10
-#define CAP_HEIGHT 14
+#define CAP_HEIGHT 18
 
-// Widest chunk we can hold, e.g. "00 CEST" is about 60 px.
+// Widest chunk we can hold, e.g. "00 CEST" is about 72 px.
 #define STRIP_WIDTH 80
 
 #define HALF_TURN (TRIG_MAX_ANGLE / 2)
