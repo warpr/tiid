@@ -2,11 +2,11 @@
 
 // Pixels to push the seconds down so their baseline lines up with HH:MM.
 // Pebble has no font-baseline API; tuned by eye on the gabbro emulator.
-#define SECONDS_BASELINE_OFFSET 14
+#define SECONDS_BASELINE_OFFSET 28
 
-// Empty rows above the digits in LECO 42's text box, left out when centring
+// Empty rows above the digits in Roboto Bold 49's text box, left out when centring
 // vertically. Also tuned on the gabbro emulator.
-#define HOURS_MINUTES_TOP_PADDING 13
+#define HOURS_MINUTES_TOP_PADDING 14
 
 typedef struct {
   GColor background;
@@ -89,8 +89,8 @@ static void prv_backlight_handler(bool on) {
 static void prv_window_load(Window *window) {
   Layer *window_layer = window_get_root_layer(window);
 
-  s_hours_minutes_font = fonts_get_system_font(FONT_KEY_LECO_42_NUMBERS);
-  s_seconds_font = fonts_get_system_font(FONT_KEY_LECO_28_LIGHT_NUMBERS);
+  s_hours_minutes_font = fonts_get_system_font(FONT_KEY_ROBOTO_BOLD_SUBSET_49);
+  s_seconds_font = fonts_get_system_font(FONT_KEY_ROBOTO_CONDENSED_21);
 
   s_time_layer = layer_create(layer_get_bounds(window_layer));
   layer_set_update_proc(s_time_layer, prv_time_layer_update);
