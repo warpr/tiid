@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "author": "Kuno Woudt <kuno@frob.nl>",
   "description": "A watchface showing sleep duration, steps and six time zones",
-  "license": "AGPLv3-or-later",
+  "license": "AGPL-3.0-or-later",
   "keywords": [
     "pebble-app"
   ],
