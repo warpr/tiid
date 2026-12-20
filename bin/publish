@@ -1,0 +1,26 @@
+#!/bin/zsh
+
+# Publishes a release to the Pebble app store, where it goes live immediately.
+# Raise the version in package.json first, and sign in with `.venv/bin/pebble login`.
+#
+# The description is only used for the first release. After that it can only be
+# changed in the Developer Dashboard.
+
+set -e
+cd "${0:A:h}/.."
+
+if [[ -z "$1" ]]; then
+  echo 'usage: bin/publish "<release notes>"'
+  exit 1
+fi
+
+bin/test
+.venv/bin/pebble clean
+
+# Without --replace-screenshots, every release would add the same two again.
+.venv/bin/pebble publish --non-interactive \
+  --release-notes "$1" \
+  --description "$(<docs/store-description.txt)" \
+  --source https://github.com/warpr/tiid \
+  --screenshots docs/screenshots/gabbro_light.png docs/screenshots/gabbro_dark.png \
+  --replace-screenshots

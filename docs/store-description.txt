@@ -1,0 +1,14 @@
+A watchface for people who have friends, family or coworkers all around the world. Six time zones are always visible around the edge.
+
+By day it has a light theme and shows your steps. At night it has a dark theme and shows how long you've slept. The battery level, date and week number are above the time.
+
+On the settings page you can choose the six time zones, and when the night starts and ends.
+
+Good to know:
+- Made for the Pebble Round 2.
+- The time is always in 24-hour format. The seconds appear while the backlight is on.
+- Only time zones that are a whole number of hours from UTC are supported, so India, for example, isn't available.
+
+Privacy: tiid reads your steps and sleep only to show them on your watch. It doesn't collect or share any data. Your settings stay on your phone and watch.
+
+tiid is open source: https://github.com/warpr/tiid

@@ -45,6 +45,13 @@ uv pip install ziglang
 
 ```
 
+Privacy
+-------
+
+tiid reads your steps and sleep only to show them on your watch.  It doesn't collect or
+share any data.  Your settings stay on your phone and watch.
+
+
 Open-source, not open-contribution
 ----------------------------------
 
