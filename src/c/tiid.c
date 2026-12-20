@@ -92,6 +92,7 @@ static bool s_show_seconds;
 // or with the theme, so it is rendered into a bitmap once and reused.
 static GBitmap *s_band;
 static int32_t s_band_hour = -1;  // UTC hours since the epoch the band shows.
+static int32_t s_zones_hour;  // UTC hours since the epoch the zones were last asked for.
 static const Theme *s_band_theme;  // The theme the band is drawn in.
 
 static GSize prv_text_size(const char *text, GFont font, GRect box) {
@@ -110,12 +111,10 @@ static int16_t prv_hours_minutes_y(GRect bounds, int16_t text_height) {
 }
 
 static void prv_render_band(GContext *ctx, time_t now) {
-  ZoneReading zones[ZONE_COUNT];
-  zones_read(now, zones);
-
   uint16_t start_ms;
   time_t start_s = time_ms(NULL, &start_ms);
-  band_render(s_band, ctx, s_theme->border, s_theme->band_background, s_theme->band_text, zones);
+  band_render(s_band, ctx, s_theme->border, s_theme->band_background, s_theme->band_text,
+              settings_get()->zones, now);
   uint16_t end_ms;
   time_t end_s = time_ms(NULL, &end_ms);
   APP_LOG(APP_LOG_LEVEL_INFO, "Band rendered in %d ms",
@@ -207,6 +206,12 @@ static void prv_update_time_now(void) {
 }
 
 static void prv_tick_handler(struct tm *tick_time, TimeUnits units_changed) {
+  // Clocks change on the hour in UTC, which isn't on the local hour everywhere.
+  int32_t hour = time(NULL) / 3600;
+  if (hour != s_zones_hour) {
+    s_zones_hour = hour;
+    settings_request_zones();
+  }
   prv_update_time(tick_time);
 }
 
@@ -293,6 +298,7 @@ static void prv_init(void) {
 
   s_window = window_create();
   time_t now = time(NULL);
+  s_zones_hour = now / 3600;  // The phone sends the zones by itself at startup.
   prv_set_theme(prv_theme_at(localtime(&now)));
   window_set_window_handlers(s_window, (WindowHandlers) {
     .load = prv_window_load,
