@@ -1,9 +1,32 @@
 tiid
 ====
 
-[tiid](https://github.com/warpr/tiid) is my pebble watch face.
+[tiid](https://github.com/warpr/tiid) is my watch face for the Pebble Round 2.
 
-It shows sleep duration, steps and six time zones.
+It's intended for folks who have friends, family or coworkers all around the world.
+Six time zones are always visible around the edge, so you can see what time it is
+around the world.
+
+UTC is a supported time zone, just in case you are the kind of person who looks at
+server logs all day.
+
+<p>
+  <img src="docs/screenshots/gabbro_light.png" width="260" alt="Light theme: six time zones around the edge, with the battery level, date, time and steps in the middle">
+  <img src="docs/screenshots/gabbro_dark.png" width="260" alt="Dark theme: the same layout, with sleep instead of steps">
+</p>
+
+- **Battery and date:** the date includes the week number. The background turns red
+  when the battery is at 15% or less and not charging.
+- **Time:** always in 24-hour format. The seconds appear while the backlight is on.
+- **Time zones:** six zones, ordered from west to east.
+- **Day:** a light theme with today's steps.
+- **Night:** a dark theme with how long you've slept.
+
+You can choose the time zones, and when the night starts and ends, on the settings
+page in the Pebble phone app.  For each time zone we display the hour, not minutes /
+seconds, because those are the same as yours anyway.  This does mean India, or any other
+time zone which has an offset which isn't a full number of hours, isn't supported (sorry!).
+
 
 setup
 -----
