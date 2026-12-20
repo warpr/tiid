@@ -5,11 +5,13 @@
 
 #include <pebble.h>
 
+#include "night.h"
 #include "zones.h"
 
 typedef struct {
   uint8_t version;  // Layout of the saved data; see SETTINGS_VERSION.
   Zone zones[ZONE_COUNT];  // As they were when the phone last sent them.
+  Night night;
 } Settings;
 
 typedef void (*SettingsChangedHandler)(void);
@@ -22,6 +24,7 @@ void settings_deinit(void);
 // The current settings. Always valid; the pointer never changes.
 const Settings *settings_get(void);
 
-// Asks the phone for the current zones, as their offsets change with daylight saving.
+// Asks the phone for the current settings, as the zones' offsets change with daylight
+// saving and the phone may have been out of reach when something was changed.
 // Without a phone nothing happens, and the settings stay as they are.
-void settings_request_zones(void);
+void settings_request(void);

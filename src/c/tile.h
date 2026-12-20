@@ -4,6 +4,8 @@
 
 #include <pebble.h>
 
+#include "night.h"
+
 typedef struct {
   GColor background;
   GColor text;   // The number.
@@ -21,4 +23,4 @@ void tile_destroy(Layer *tile);
 void tile_set_colors(Layer *tile, const TileColors *colors);
 
 // Re-read the health data and pick sleep or steps for the local time `now`.
-void tile_refresh(Layer *tile, const struct tm *now);
+void tile_refresh(Layer *tile, const struct tm *now, Night night);

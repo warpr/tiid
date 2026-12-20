@@ -1,6 +1,7 @@
 // The settings page, as Clay describes it:
 // https://developer.repebble.com/guides/user-interfaces/app-configuration/
 
+var night = require('./night');
 var places = require('./places');
 var zones = require('./zones');
 
@@ -22,6 +23,11 @@ var zoneSelects = zones.DEFAULTS.map(function(timeZone, index) {
   };
 });
 
+var hourOptions = [];
+for (var hour = 0; hour < 24; hour++) {
+  hourOptions.push({ label: hour + ':00', value: String(hour) });
+}
+
 module.exports = [
   {
     type: 'heading',
@@ -39,6 +45,33 @@ module.exports = [
         defaultValue: 'Shown from west to east.'
       }
     ].concat(zoneSelects)
+  },
+  {
+    type: 'section',
+    items: [
+      {
+        type: 'heading',
+        defaultValue: 'Night'
+      },
+      {
+        type: 'text',
+        defaultValue: 'Shows sleep and the dark theme at night, steps and the light theme by day.'
+      },
+      {
+        type: 'select',
+        messageKey: 'NIGHT_START',
+        label: 'Starts at',
+        defaultValue: night.DEFAULT_START,
+        options: hourOptions
+      },
+      {
+        type: 'select',
+        messageKey: 'NIGHT_END',
+        label: 'Ends at',
+        defaultValue: night.DEFAULT_END,
+        options: hourOptions
+      }
+    ]
   },
   {
     type: 'submit',
