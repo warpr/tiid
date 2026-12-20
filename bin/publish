@@ -3,8 +3,9 @@
 # Publishes a release to the Pebble app store, where it goes live immediately.
 # Raise the version in package.json first, and sign in with `.venv/bin/pebble login`.
 #
-# The description is only used for the first release. After that it can only be
-# changed in the Developer Dashboard.
+# The first release is Listed; the visibility can be changed in the Developer Dashboard.
+# The description is only used for the first release. Change it later with
+# `.venv/bin/pebble app-update --description` or in the dashboard.
 
 set -e
 cd "${0:A:h}/.."
