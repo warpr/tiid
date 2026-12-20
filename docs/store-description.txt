@@ -1,13 +1,10 @@
-A watchface for people who have friends, family or coworkers all around the world. Six time zones are always visible around the edge.
+A watchface for people who have friends, family or coworkers all around the world.  Six time zones are always visible around the edge, so you can see what time it is around the world.
+
+UTC is a supported time zone, just in case you are the kind of person who looks at server logs all day.
+
+You can choose the time zones, and when the night starts and ends, on the settings page in the Pebble phone app.  For each time zone we display the hour, not minutes / seconds, because those are the same as yours anyway.  This does mean India, or any other time zone which has an offset which isn't a full number of hours, isn't supported (sorry!).
 
 By day it has a light theme and shows your steps. At night it has a dark theme and shows how long you've slept. The battery level, date and week number are above the time.
-
-On the settings page you can choose the six time zones, and when the night starts and ends.
-
-Good to know:
-- Made for the Pebble Round 2.
-- The time is always in 24-hour format. The seconds appear while the backlight is on.
-- Only time zones that are a whole number of hours from UTC are supported, so India, for example, isn't available.
 
 Privacy: tiid reads your steps and sleep only to show them on your watch. It doesn't collect or share any data. Your settings stay on your phone and watch.
 
