@@ -34,6 +34,7 @@ static const Theme s_dark_theme = {
   },
   .top_tile = {
     .background = {.argb = GColorRajahARGB8},
+    .low_background = {.argb = GColorRedARGB8},
     .text = {.argb = GColorBlackARGB8},
   },
 };

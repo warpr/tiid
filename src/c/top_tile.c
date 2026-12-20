@@ -28,6 +28,9 @@
 #define FULL_ABOVE_PERCENT 60
 #define EMPTY_AT_OR_BELOW_PERCENT 20
 
+// Below this charge the tile turns from its background to its low_background.
+#define LOW_BATTERY_PERCENT 15
+
 typedef enum {
   IconFull,
   IconHalf,
@@ -45,6 +48,7 @@ typedef struct {
   GBitmap *icon_sheet;
   GBitmap *icons[ICON_COUNT];
   Icon icon;
+  bool low_battery;
   char percent[sizeof("100%")];
   char date[DATE_LINE_SIZE];
 } TopTileData;
@@ -77,7 +81,8 @@ static void prv_update(Layer *tile, GContext *ctx) {
 
   // The layer's frame clips the circle to the part above the time.
   graphics_context_set_antialiased(ctx, true);
-  graphics_context_set_fill_color(ctx, data->colors->background);
+  graphics_context_set_fill_color(
+      ctx, data->low_battery ? data->colors->low_background : data->colors->background);
   graphics_fill_circle(ctx, data->centre, data->radius);
   graphics_context_set_antialiased(ctx, false);
 
@@ -153,6 +158,7 @@ void top_tile_destroy(Layer *tile) {
 void top_tile_set_battery(Layer *tile, BatteryChargeState battery) {
   TopTileData *data = prv_data(tile);
   uint8_t percent = battery.charge_percent;
+  data->low_battery = percent < LOW_BATTERY_PERCENT;
   if (battery.is_charging || battery.is_plugged) {
     data->icon = IconCharging;
   } else if (percent > FULL_ABOVE_PERCENT) {

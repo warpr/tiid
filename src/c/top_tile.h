@@ -6,6 +6,7 @@
 
 typedef struct {
   GColor background;
+  GColor low_background;  // Instead of background below LOW_BATTERY_PERCENT.
   GColor text;
 } TopTileColors;
 
