@@ -1,7 +1,5 @@
 #include "tile.h"
 
-#include "night.h"
-
 // Digits and capitals start CAP_TOP rows below the top of the text box and are
 // CAP_HEIGHT rows tall. Measured on the gabbro emulator.
 // The number is in Roboto Bold, bundled in resources/fonts, to match the time.
@@ -13,8 +11,9 @@
 #define LABEL_CAP_HEIGHT 9
 #define LABEL_GAP 8  // Between the number and the label.
 
-// Sleep is counted from this hour on the evening the current night began.
-#define SLEEP_WINDOW_START_HOUR 18
+// Sleep is counted from this many hours before the night started, to include falling
+// asleep early.
+#define SLEEP_HOURS_BEFORE_NIGHT 3
 
 typedef struct {
   GPoint centre;  // Display centre, in the layer's own coordinates.
@@ -94,19 +93,18 @@ static bool prv_available(HealthMetric metric, time_t start, time_t end) {
          HealthServiceAccessibilityMaskAvailable;
 }
 
-void tile_refresh(Layer *tile, const struct tm *now) {
+void tile_refresh(Layer *tile, const struct tm *now, Night night) {
   TileData *data = prv_data(tile);
   time_t end = time(NULL);
   time_t today = time_start_of_today();
 
-  data->sleep = night_at_hour(now->tm_hour);
+  data->sleep = night_at_hour(night, now->tm_hour);
   strcpy(data->value, "--");
 
   if (data->sleep) {
-    time_t start = today + SLEEP_WINDOW_START_HOUR * SECONDS_PER_HOUR;
-    if (now->tm_hour < DAY_FROM_HOUR) {
-      start -= SECONDS_PER_DAY;  // After midnight: the night began yesterday evening.
-    }
+    // Negative if the night started yesterday.
+    int night_start_hour = now->tm_hour - night_hours_since_start(night, now->tm_hour);
+    time_t start = today + (night_start_hour - SLEEP_HOURS_BEFORE_NIGHT) * SECONDS_PER_HOUR;
     if (prv_available(HealthMetricSleepSeconds, start, end)) {
       int minutes = health_service_sum(HealthMetricSleepSeconds, start, end) / 60;
       snprintf(data->value, sizeof(data->value), "%dh %dm", minutes / 60, minutes % 60);

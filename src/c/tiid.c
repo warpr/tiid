@@ -92,7 +92,7 @@ static bool s_show_seconds;
 // or with the theme, so it is rendered into a bitmap once and reused.
 static GBitmap *s_band;
 static int32_t s_band_hour = -1;  // UTC hours since the epoch the band shows.
-static int32_t s_zones_hour;  // UTC hours since the epoch the zones were last asked for.
+static int32_t s_request_hour;  // UTC hours since the epoch the settings were last asked for.
 static const Theme *s_band_theme;  // The theme the band is drawn in.
 
 static GSize prv_text_size(const char *text, GFont font, GRect box) {
@@ -166,7 +166,7 @@ static void prv_time_layer_update(Layer *layer, GContext *ctx) {
 }
 
 static const Theme *prv_theme_at(const struct tm *now) {
-  return night_at_hour(now->tm_hour) ? &s_dark_theme : &s_light_theme;
+  return night_at_hour(settings_get()->night, now->tm_hour) ? &s_dark_theme : &s_light_theme;
 }
 
 static void prv_set_theme(const Theme *theme) {
@@ -191,7 +191,7 @@ static void prv_update_time(struct tm *now) {
   if (now->tm_min != s_tiles_minute) {
     prv_set_theme(prv_theme_at(now));
     if (s_tile) {
-      tile_refresh(s_tile, now);
+      tile_refresh(s_tile, now, settings_get()->night);
     }
     if (s_top_tile) {
       top_tile_set_date(s_top_tile, now);
@@ -208,9 +208,9 @@ static void prv_update_time_now(void) {
 static void prv_tick_handler(struct tm *tick_time, TimeUnits units_changed) {
   // Clocks change on the hour in UTC, which isn't on the local hour everywhere.
   int32_t hour = time(NULL) / 3600;
-  if (hour != s_zones_hour) {
-    s_zones_hour = hour;
-    settings_request_zones();
+  if (hour != s_request_hour) {
+    s_request_hour = hour;
+    settings_request();
   }
   prv_update_time(tick_time);
 }
@@ -298,7 +298,7 @@ static void prv_init(void) {
 
   s_window = window_create();
   time_t now = time(NULL);
-  s_zones_hour = now / 3600;  // The phone sends the zones by itself at startup.
+  s_request_hour = now / 3600;  // The phone sends the settings by itself at startup.
   prv_set_theme(prv_theme_at(localtime(&now)));
   window_set_window_handlers(s_window, (WindowHandlers) {
     .load = prv_window_load,

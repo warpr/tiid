@@ -28,7 +28,9 @@
     ],
     "messageKeys": [
       "ZONES",
-      "REQUEST_ZONES"
+      "REQUEST_SETTINGS",
+      "NIGHT_START",
+      "NIGHT_END"
     ],
     "resources": {
       "media": [

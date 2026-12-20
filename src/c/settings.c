@@ -5,7 +5,7 @@
 
 // Raise this whenever the Settings struct changes, so that data saved by an older
 // version of the watchface is not misread.
-#define SETTINGS_VERSION 2
+#define SETTINGS_VERSION 3
 
 #define PERSIST_KEY_SETTINGS 1
 
@@ -18,6 +18,7 @@ static SettingsChangedHandler s_changed;
 static void prv_load(void) {
   s_settings.version = SETTINGS_VERSION;
   memcpy(s_settings.zones, zones_default, sizeof(s_settings.zones));
+  s_settings.night = night_default;
 
   Settings saved;
   if (persist_get_size(PERSIST_KEY_SETTINGS) == (int)sizeof(saved) &&
@@ -30,8 +31,6 @@ static void prv_load(void) {
 // Reads a whole number from `min` to `max` into `value`. Clay sends the value of a
 // select as a string and that of a slider or toggle as an integer. If the setting is
 // missing or invalid, `value` is left alone, which keeps the current setting.
-// Unused until the first setting is added; remove the attribute then.
-__attribute__((unused))
 static void prv_read_number(DictionaryIterator *message, uint32_t key, int32_t min, int32_t max,
                             uint8_t *value) {
   const Tuple *tuple = dict_find(message, key);
@@ -70,6 +69,8 @@ static void prv_inbox_received(DictionaryIterator *message, void *context) {
                 !zones_parse(zones->value->cstring, received.zones))) {
     APP_LOG(APP_LOG_LEVEL_WARNING, "Invalid zones");
   }
+  prv_read_number(message, MESSAGE_KEY_NIGHT_START, 0, 23, &received.night.start_hour);
+  prv_read_number(message, MESSAGE_KEY_NIGHT_END, 0, 23, &received.night.end_hour);
 
   if (memcmp(&received, &s_settings, sizeof(received)) == 0) {
     return;
@@ -106,10 +107,10 @@ const Settings *settings_get(void) {
   return &s_settings;
 }
 
-void settings_request_zones(void) {
+void settings_request(void) {
   DictionaryIterator *message;
   if (app_message_outbox_begin(&message) == APP_MSG_OK) {
-    dict_write_uint8(message, MESSAGE_KEY_REQUEST_ZONES, 1);
+    dict_write_uint8(message, MESSAGE_KEY_REQUEST_SETTINGS, 1);
     app_message_outbox_send();
   }
 }

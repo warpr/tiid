@@ -3,6 +3,7 @@
 
 var Clay = require('@rebble/clay');
 var clayConfig = require('./config');
+var night = require('./night');
 var zones = require('./zones');
 
 // Clay would send the chosen values to the watch as they are, so handle its events here.
@@ -12,22 +13,27 @@ var clay = new Clay(clayConfig, null, { autoHandleEvents: false });
 // doesn't answer with the old offsets when the clocks have just changed.
 var LOOK_AHEAD_MS = 60 * 1000;
 
-function sendZones() {
+function sendSettings() {
   var settings = JSON.parse(localStorage.getItem('clay-settings')) || {};
-  var message = zones.zonesMessage(settings, Date.now() + LOOK_AHEAD_MS);
-  if (!message) {
+  var message = {
+    NIGHT_START: settings.NIGHT_START || night.DEFAULT_START,
+    NIGHT_END: settings.NIGHT_END || night.DEFAULT_END
+  };
+  var zonesMessage = zones.zonesMessage(settings, Date.now() + LOOK_AHEAD_MS);
+  if (zonesMessage) {
+    message.ZONES = zonesMessage;
+  } else {
     console.log('Could not work out the time zones');
-    return;
   }
-  Pebble.sendAppMessage({ ZONES: message }, null, function() {
-    console.log('Could not send the time zones');
+  Pebble.sendAppMessage(message, null, function() {
+    console.log('Could not send the settings');
   });
 }
 
-Pebble.addEventListener('ready', sendZones);
+Pebble.addEventListener('ready', sendSettings);
 
-// The only message the watch sends is a request for the zones.
-Pebble.addEventListener('appmessage', sendZones);
+// The only message the watch sends is a request for the settings.
+Pebble.addEventListener('appmessage', sendSettings);
 
 Pebble.addEventListener('showConfiguration', function() {
   Pebble.openURL(clay.generateUrl());
@@ -38,5 +44,5 @@ Pebble.addEventListener('webviewclosed', function(e) {
     return;
   }
   clay.getSettings(e.response, false);  // Saves them on the phone.
-  sendZones();
+  sendSettings();
 });
