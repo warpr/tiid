@@ -3,6 +3,8 @@ tiid
 
 [tiid](https://github.com/warpr/tiid) is my pebble watch face.
 
+It shows sleep duration, steps and six time zones.
+
 setup
 -----
 
@@ -20,10 +22,33 @@ uv pip install ziglang
 
 ```
 
+Open-source, not open-contribution
+----------------------------------
+
+This project is open source but closed to contributions.
+
+This project is not my day job, and the enjoyment I get out of this project is mainly
+down to these two properties:
+
+1. There are no deadlines, I can work on a feature as long as I want.
+2. I can make completely unreasonable and stubborn technology choices.
+
+Collaborating on features or accepting and maintaining third party patches would
+compromise this.
+
+
+AI usage
+--------
+
+Code and assets in this project may have been made with AI assistance.
+
+If you prefer not to use vibe-coded software, please use something else.
+
+
 License
 =======
 
-Copyright 2024 Kuno Woudt <kuno@frob.nl>
+Copyright 2026 Kuno Woudt <kuno@frob.nl>
 
 This program is free software: you can redistribute it and/or modify it under the
 terms of the GNU Affero General Public License as published by the Free Software
