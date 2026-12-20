@@ -2,6 +2,7 @@
 
 # Desktop tests for the Pebble-independent code. Uses zig as the C compiler,
 # installed into the project venv (uv pip install ziglang), so no Xcode is needed.
+# The phone code is tested with Node.
 
 cd "${0:A:h}/.."
 
@@ -13,4 +14,5 @@ cc -o build/test/zones_test src/c/zones.c test/zones_test.c &&
   cc -o build/test/date_line_test src/c/date_line.c test/date_line_test.c &&
   build/test/date_line_test &&
   cc -o build/test/night_test src/c/night.c test/night_test.c &&
-  build/test/night_test
+  build/test/night_test &&
+  node test/zones_test.js

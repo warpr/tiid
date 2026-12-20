@@ -10,8 +10,8 @@
 #define CAP_TOP 10
 #define CAP_HEIGHT 18
 
-// Widest chunk we can hold, e.g. "00 CEST" is about 72 px.
-#define STRIP_WIDTH 80
+// Widest chunk we can hold. The widest label in src/pkjs/places.js, "00 AWST", is 83 px.
+#define STRIP_WIDTH 88
 
 #define HALF_TURN (TRIG_MAX_ANGLE / 2)
 #define SLOTS_PER_HALF 3
@@ -35,7 +35,8 @@ static GPoint prv_scratch_origin(int i) {
 }
 
 // Draw each "HH ABBR" chunk flat into the frame buffer, then copy the pixels out.
-static bool prv_capture_strips(GContext *ctx, GSize size, const ZoneReading zones[ZONE_COUNT]) {
+static bool prv_capture_strips(GContext *ctx, GSize size, const Zone zones[ZONE_COUNT],
+                               time_t now) {
   GFont font = fonts_get_system_font(BAND_FONT);
 
   graphics_context_set_fill_color(ctx, GColorBlack);
@@ -44,7 +45,7 @@ static bool prv_capture_strips(GContext *ctx, GSize size, const ZoneReading zone
 
   for (int i = 0; i < ZONE_COUNT; i++) {
     char text[sizeof("00 CEST")];
-    snprintf(text, sizeof(text), "%02d %s", zones[i].hour, zones[i].abbr);
+    snprintf(text, sizeof(text), "%02d %s", zone_hour(&zones[i], now), zones[i].label);
 
     GPoint origin = prv_scratch_origin(i);
     GRect box = GRect(origin.x, origin.y - CAP_TOP, STRIP_WIDTH, CAP_TOP + CAP_HEIGHT + 10);
@@ -130,9 +131,9 @@ static uint8_t prv_mix(GColor a, GColor b, int t) {
 }
 
 void band_render(GBitmap *band, GContext *ctx, GColor face_color, GColor band_color,
-                 GColor text_color, const ZoneReading zones[ZONE_COUNT]) {
+                 GColor text_color, const Zone zones[ZONE_COUNT], time_t now) {
   GSize size = gbitmap_get_bounds(band).size;
-  if (!prv_capture_strips(ctx, size, zones)) {
+  if (!prv_capture_strips(ctx, size, zones, now)) {
     return;
   }
 

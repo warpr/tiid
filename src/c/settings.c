@@ -5,23 +5,19 @@
 
 // Raise this whenever the Settings struct changes, so that data saved by an older
 // version of the watchface is not misread.
-#define SETTINGS_VERSION 1
+#define SETTINGS_VERSION 2
 
 #define PERSIST_KEY_SETTINGS 1
 
-// Has to hold all settings at once: Clay sends them in a single message, and a
-// message that doesn't fit is dropped.
+// A message that doesn't fit is dropped.
 #define INBOX_SIZE 256
-
-static const Settings s_defaults = {
-  .version = SETTINGS_VERSION,
-};
 
 static Settings s_settings;
 static SettingsChangedHandler s_changed;
 
 static void prv_load(void) {
-  s_settings = s_defaults;
+  s_settings.version = SETTINGS_VERSION;
+  memcpy(s_settings.zones, zones_default, sizeof(s_settings.zones));
 
   Settings saved;
   if (persist_get_size(PERSIST_KEY_SETTINGS) == (int)sizeof(saved) &&
@@ -68,7 +64,12 @@ static void prv_read_number(DictionaryIterator *message, uint32_t key, int32_t m
 
 static void prv_inbox_received(DictionaryIterator *message, void *context) {
   Settings received = s_settings;
-  // Read each setting into `received` here, with prv_read_number().
+
+  const Tuple *zones = dict_find(message, MESSAGE_KEY_ZONES);
+  if (zones && (zones->type != TUPLE_CSTRING ||
+                !zones_parse(zones->value->cstring, received.zones))) {
+    APP_LOG(APP_LOG_LEVEL_WARNING, "Invalid zones");
+  }
 
   if (memcmp(&received, &s_settings, sizeof(received)) == 0) {
     return;
@@ -103,4 +104,12 @@ void settings_deinit(void) {
 
 const Settings *settings_get(void) {
   return &s_settings;
+}
+
+void settings_request_zones(void) {
+  DictionaryIterator *message;
+  if (app_message_outbox_begin(&message) == APP_MSG_OK) {
+    dict_write_uint8(message, MESSAGE_KEY_REQUEST_ZONES, 1);
+    app_message_outbox_send();
+  }
 }

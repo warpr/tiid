@@ -27,7 +27,8 @@
       "health"
     ],
     "messageKeys": [
-      "PLACEHOLDER"
+      "ZONES",
+      "REQUEST_ZONES"
     ],
     "resources": {
       "media": [

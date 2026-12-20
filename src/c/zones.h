@@ -1,18 +1,25 @@
 #pragma once
 
-// Hardcoded timezones for the outer band. Plain C with no Pebble dependencies,
-// so the offset and summer-time logic can be tested on a desktop machine.
+// The time zones in the outer band. The phone works out their labels and current
+// offsets (src/pkjs/zones.js). Plain C with no Pebble dependencies, so it can be tested
+// on a desktop machine.
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #define ZONE_COUNT 6
 
 typedef struct {
-  const char *abbr;  // Current abbreviation, e.g. "PST" or "PDT".
-  int offset_hours;  // Current offset from UTC.
-  int hour;          // Current local hour in that zone, 0-23.
-} ZoneReading;
+  char label[5];  // One to four capitals, e.g. "PST" or "CEST".
+  int8_t offset_hours;  // Current offset from UTC.
+} Zone;
 
-// Fill `out` with the current reading of every zone at `utc` (seconds since the
-// Unix epoch), sorted west to east by current offset. Ties keep table order.
-void zones_read(int64_t utc, ZoneReading out[ZONE_COUNT]);
+// Shown until the phone has sent others. These are standard-time offsets.
+extern const Zone zones_default[ZONE_COUNT];
+
+// Reads the zones from the phone's message, such as "PST-8 EST-5 UTC0 CET1 GST4 KST9".
+// Returns false, leaving `out` alone, unless all of it is valid.
+bool zones_parse(const char *text, Zone out[ZONE_COUNT]);
+
+// The local hour (0-23) in `zone` at `utc`, in seconds since the Unix epoch.
+int zone_hour(const Zone *zone, int64_t utc);
