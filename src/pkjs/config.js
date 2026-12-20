@@ -38,19 +38,6 @@ module.exports = [
     items: [
       {
         type: 'heading',
-        defaultValue: 'Time zones'
-      },
-      {
-        type: 'text',
-        defaultValue: 'Shown from west to east.'
-      }
-    ].concat(zoneSelects)
-  },
-  {
-    type: 'section',
-    items: [
-      {
-        type: 'heading',
         defaultValue: 'Night'
       },
       {
@@ -72,6 +59,19 @@ module.exports = [
         options: hourOptions
       }
     ]
+  },
+  {
+    type: 'section',
+    items: [
+      {
+        type: 'heading',
+        defaultValue: 'Time zones'
+      },
+      {
+        type: 'text',
+        defaultValue: 'Shown from west to east.'
+      }
+    ].concat(zoneSelects)
   },
   {
     type: 'submit',
