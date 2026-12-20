@@ -3,6 +3,8 @@ tiid
 
 [tiid](https://github.com/warpr/tiid) is my watch face for the Pebble Round 2.
 
+**Get it from the [Pebble app store](https://apps.repebble.com/f273edc3739b4ae1ae84f153).**
+
 It's intended for folks who have friends, family or coworkers all around the world.
 Six time zones are always visible around the edge, so you can see what time it is
 around the world.
