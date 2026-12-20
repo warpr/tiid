@@ -2,6 +2,7 @@
 
 #include "band.h"
 #include "night.h"
+#include "settings.h"
 #include "tile.h"
 #include "top_tile.h"
 #include "zones.h"
@@ -226,6 +227,14 @@ static void prv_backlight_handler(bool on) {
   prv_set_show_seconds(on);
 }
 
+// Redraws everything, as any part of the watchface may depend on the settings.
+static void prv_settings_handler(void) {
+  s_band_hour = -1;
+  s_tiles_minute = -1;
+  prv_update_time_now();
+  layer_mark_dirty(window_get_root_layer(s_window));
+}
+
 static void prv_window_load(Window *window) {
   Layer *window_layer = window_get_root_layer(window);
 
@@ -280,6 +289,8 @@ static void prv_window_unload(Window *window) {
 }
 
 static void prv_init(void) {
+  settings_init(prv_settings_handler);
+
   s_window = window_create();
   time_t now = time(NULL);
   prv_set_theme(prv_theme_at(localtime(&now)));
@@ -299,6 +310,7 @@ static void prv_deinit(void) {
   battery_state_service_unsubscribe();
   tick_timer_service_unsubscribe();
   window_destroy(s_window);
+  settings_deinit();
 }
 
 int main(void) {

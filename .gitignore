@@ -5,3 +5,4 @@
 .lock-waf_darwin_build
 /build/
 /tmp/
+/node_modules/
