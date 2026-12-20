@@ -17,6 +17,9 @@
     "watchapp": {
       "watchface": true
     },
+    "capabilities": [
+      "health"
+    ],
     "resources": {
       "media": []
     }

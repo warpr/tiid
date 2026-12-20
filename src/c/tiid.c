@@ -1,6 +1,7 @@
 #include <pebble.h>
 
 #include "band.h"
+#include "tile.h"
 #include "zones.h"
 
 // Pixels to push the seconds down so their baseline lines up with HH:MM.
@@ -11,20 +12,32 @@
 // vertically. Also tuned on the gabbro emulator.
 #define HOURS_MINUTES_TOP_PADDING 14
 
+// Space between the health tile and the time above it, and the band around it.
+#define TILE_GAP_BELOW_TIME 6
+#define TILE_GAP_TO_BAND 4
+
 typedef struct {
   GColor background;
   GColor foreground;
+  TileColors tile;
 } Theme;
 
 static const Theme s_dark_theme = {
   .background = {.argb = GColorBlackARGB8},
   .foreground = {.argb = GColorWhiteARGB8},
+  .tile = {
+    .sleep_background = {.argb = GColorVeryLightBlueARGB8},
+    .steps_background = {.argb = GColorMayGreenARGB8},
+    .text = {.argb = GColorBlackARGB8},
+  },
 };
 
 static const Theme *s_theme = &s_dark_theme;
 
 static Window *s_window;
 static Layer *s_time_layer;
+static Layer *s_tile;
+static int s_tile_minute = -1;  // The minute the tile's numbers are from.
 static GFont s_hours_minutes_font;
 static GFont s_seconds_font;
 
@@ -44,6 +57,12 @@ static GSize prv_text_size(const char *text, GFont font, GRect box) {
 
 static void prv_draw_text(GContext *ctx, const char *text, GFont font, GRect box) {
   graphics_draw_text(ctx, text, font, box, GTextOverflowModeWordWrap, GTextAlignmentLeft, NULL);
+}
+
+// Top of the HH:MM text box, so the digits sit centred vertically.
+static int16_t prv_hours_minutes_y(GRect bounds, int16_t text_height) {
+  return (bounds.size.h - (text_height - HOURS_MINUTES_TOP_PADDING)) / 2 -
+         HOURS_MINUTES_TOP_PADDING;
 }
 
 static void prv_render_band(GContext *ctx, time_t now) {
@@ -77,7 +96,7 @@ static void prv_time_layer_update(Layer *layer, GContext *ctx) {
   GSize sec = prv_text_size(".00", s_seconds_font, bounds);
 
   int16_t x = (bounds.size.w - (hm.w + sec.w)) / 2;
-  int16_t y = (bounds.size.h - (hm.h - HOURS_MINUTES_TOP_PADDING)) / 2 - HOURS_MINUTES_TOP_PADDING;
+  int16_t y = prv_hours_minutes_y(bounds, hm.h);
 
   graphics_context_set_text_color(ctx, s_theme->foreground);
   prv_draw_text(ctx, s_hours_minutes, s_hours_minutes_font,
@@ -95,6 +114,11 @@ static void prv_update_time(struct tm *now) {
   strftime(s_hours_minutes, sizeof(s_hours_minutes), "%H:%M", now);
   strftime(s_seconds, sizeof(s_seconds), ".%S", now);
   layer_mark_dirty(s_time_layer);
+
+  if (s_tile && now->tm_min != s_tile_minute) {
+    tile_refresh(s_tile, now);
+    s_tile_minute = now->tm_min;
+  }
 }
 
 static void prv_update_time_now(void) {
@@ -123,13 +147,27 @@ static void prv_window_load(Window *window) {
   s_hours_minutes_font = fonts_get_system_font(FONT_KEY_ROBOTO_BOLD_SUBSET_49);
   s_seconds_font = fonts_get_system_font(FONT_KEY_ROBOTO_CONDENSED_21);
 
-  s_band = band_create(layer_get_bounds(window_layer).size);
-  s_time_layer = layer_create(layer_get_bounds(window_layer));
+  GRect bounds = layer_get_bounds(window_layer);
+  s_band = band_create(bounds.size);
+  s_time_layer = layer_create(bounds);
   layer_set_update_proc(s_time_layer, prv_time_layer_update);
   layer_add_child(window_layer, s_time_layer);
+
+  // The tile fills the space between the bottom of the digits and the band.
+  int16_t text_height = prv_text_size("00:00", s_hours_minutes_font, bounds).h;
+  int16_t tile_top = prv_hours_minutes_y(bounds, text_height) + text_height + TILE_GAP_BELOW_TIME;
+  s_tile = tile_create(GRect(0, tile_top, bounds.size.w, bounds.size.h - tile_top),
+                       grect_center_point(&bounds), BAND_INNER_RADIUS - TILE_GAP_TO_BAND,
+                       &s_theme->tile);
+  s_tile_minute = -1;
+  if (s_tile) {
+    layer_add_child(window_layer, s_tile);
+  }
 }
 
 static void prv_window_unload(Window *window) {
+  tile_destroy(s_tile);
+  s_tile = NULL;
   layer_destroy(s_time_layer);
   gbitmap_destroy(s_band);
   s_band = NULL;

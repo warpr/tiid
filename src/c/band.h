@@ -7,6 +7,9 @@
 
 #include "zones.h"
 
+// Where the band starts, in pixels from the centre of the display.
+#define BAND_INNER_RADIUS 94
+
 // A full-screen bitmap to render the band into, or NULL if out of memory.
 GBitmap *band_create(GSize size);
 

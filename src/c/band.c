@@ -1,8 +1,7 @@
 #include "band.h"
 
 // Band geometry, in pixels from the centre of the display. The band runs from
-// BAND_INNER_RADIUS out to the edge of the display.
-#define BAND_INNER_RADIUS 94
+// BAND_INNER_RADIUS (band.h) out to the edge of the display.
 #define BAND_PADDING 9
 
 // Gothic 28 Bold: capitals and digits are CAP_HEIGHT rows tall, starting
