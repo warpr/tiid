@@ -7,7 +7,6 @@
 typedef struct {
   GColor background;
   GColor text;
-  GColor low_battery;  // The battery fill at LOW_BATTERY_PERCENT and below.
 } TopTileColors;
 
 // Create the tile as a layer covering `frame`: the area above the time. Its

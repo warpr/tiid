@@ -27,6 +27,12 @@
           "name": "FONT_ROBOTO_BOLD_30",
           "file": "fonts/Roboto-Bold.ttf",
           "characterRegex": "[0-9hm -]"
+        },
+        {
+          "type": "bitmap",
+          "name": "IMAGE_BATTERY",
+          "file": "images/battery.png",
+          "memoryFormat": "1BitPalette"
         }
       ]
     }

@@ -35,7 +35,6 @@ static const Theme s_dark_theme = {
   .top_tile = {
     .background = {.argb = GColorRajahARGB8},
     .text = {.argb = GColorBlackARGB8},
-    .low_battery = {.argb = GColorDarkCandyAppleRedARGB8},
   },
 };
 
