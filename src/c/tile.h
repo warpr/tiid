@@ -5,9 +5,9 @@
 #include <pebble.h>
 
 typedef struct {
-  GColor sleep_background;
-  GColor steps_background;
-  GColor text;
+  GColor background;
+  GColor text;   // The number.
+  GColor label;  // "SLEEP" or "STEPS" below it.
 } TileColors;
 
 // Create the tile as a layer covering `frame`: the area below the time. Its
@@ -16,6 +16,9 @@ typedef struct {
 Layer *tile_create(GRect frame, GPoint display_centre, uint16_t radius, const TileColors *colors);
 
 void tile_destroy(Layer *tile);
+
+// Switch to `colors`, which must outlive the tile.
+void tile_set_colors(Layer *tile, const TileColors *colors);
 
 // Re-read the health data and pick sleep or steps for the local time `now`.
 void tile_refresh(Layer *tile, const struct tm *now);

@@ -6,8 +6,10 @@
 
 typedef struct {
   GColor background;
-  GColor low_background;  // Instead of background below LOW_BATTERY_PERCENT.
-  GColor text;
+  GColor text;  // The battery icon too.
+  // Instead of the above when the battery is low and not charging.
+  GColor low_background;
+  GColor low_text;
 } TopTileColors;
 
 // Create the tile as a layer covering `frame`: the area above the time. Its
@@ -17,6 +19,9 @@ Layer *top_tile_create(GRect frame, GPoint display_centre, uint16_t radius,
                        const TopTileColors *colors);
 
 void top_tile_destroy(Layer *tile);
+
+// Switch to `colors`, which must outlive the tile.
+void top_tile_set_colors(Layer *tile, const TopTileColors *colors);
 
 void top_tile_set_battery(Layer *tile, BatteryChargeState battery);
 

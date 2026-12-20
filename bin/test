@@ -11,4 +11,6 @@ cc() { .venv/bin/python -m ziglang cc -std=c11 -Wall -Wextra -Werror "$@" }
 cc -o build/test/zones_test src/c/zones.c test/zones_test.c &&
   build/test/zones_test &&
   cc -o build/test/date_line_test src/c/date_line.c test/date_line_test.c &&
-  build/test/date_line_test
+  build/test/date_line_test &&
+  cc -o build/test/night_test src/c/night.c test/night_test.c &&
+  build/test/night_test

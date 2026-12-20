@@ -1,5 +1,7 @@
 #include "tile.h"
 
+#include "night.h"
+
 // Digits and capitals start CAP_TOP rows below the top of the text box and are
 // CAP_HEIGHT rows tall. Measured on the gabbro emulator.
 // The number is in Roboto Bold, bundled in resources/fonts, to match the time.
@@ -11,9 +13,6 @@
 #define LABEL_CAP_HEIGHT 9
 #define LABEL_GAP 8  // Between the number and the label.
 
-// Sleep is shown from SLEEP_FROM_HOUR until STEPS_FROM_HOUR, local time.
-#define SLEEP_FROM_HOUR 21
-#define STEPS_FROM_HOUR 9
 // Sleep is counted from this hour on the evening the current night began.
 #define SLEEP_WINDOW_START_HOUR 18
 
@@ -44,8 +43,7 @@ static void prv_update(Layer *tile, GContext *ctx) {
 
   // The layer's frame clips the circle to the part below the time.
   graphics_context_set_antialiased(ctx, true);
-  graphics_context_set_fill_color(ctx, data->sleep ? data->colors->sleep_background
-                                                   : data->colors->steps_background);
+  graphics_context_set_fill_color(ctx, data->colors->background);
   graphics_fill_circle(ctx, data->centre, data->radius);
 
   // Centre the number and label, as a pair, in the tile's height.
@@ -56,6 +54,7 @@ static void prv_update(Layer *tile, GContext *ctx) {
 
   graphics_context_set_text_color(ctx, data->colors->text);
   prv_draw_text(ctx, data->value, data->value_font, bounds, value_y, VALUE_CAP_TOP);
+  graphics_context_set_text_color(ctx, data->colors->label);
   prv_draw_text(ctx, data->sleep ? "SLEEP" : "STEPS", data->label_font, bounds, label_y,
                 LABEL_CAP_TOP);
 }
@@ -85,6 +84,11 @@ void tile_destroy(Layer *tile) {
   layer_destroy(tile);
 }
 
+void tile_set_colors(Layer *tile, const TileColors *colors) {
+  prv_data(tile)->colors = colors;
+  layer_mark_dirty(tile);
+}
+
 static bool prv_available(HealthMetric metric, time_t start, time_t end) {
   return health_service_metric_accessible(metric, start, end) &
          HealthServiceAccessibilityMaskAvailable;
@@ -95,12 +99,12 @@ void tile_refresh(Layer *tile, const struct tm *now) {
   time_t end = time(NULL);
   time_t today = time_start_of_today();
 
-  data->sleep = now->tm_hour >= SLEEP_FROM_HOUR || now->tm_hour < STEPS_FROM_HOUR;
+  data->sleep = night_at_hour(now->tm_hour);
   strcpy(data->value, "--");
 
   if (data->sleep) {
     time_t start = today + SLEEP_WINDOW_START_HOUR * SECONDS_PER_HOUR;
-    if (now->tm_hour < STEPS_FROM_HOUR) {
+    if (now->tm_hour < DAY_FROM_HOUR) {
       start -= SECONDS_PER_DAY;  // After midnight: the night began yesterday evening.
     }
     if (prv_available(HealthMetricSleepSeconds, start, end)) {
