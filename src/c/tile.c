@@ -1,14 +1,15 @@
 #include "tile.h"
 
-// Gothic Bold: capitals and digits start CAP_TOP rows below the top of the
-// text box and are CAP_HEIGHT rows tall. Measured on the gabbro emulator.
-#define VALUE_FONT FONT_KEY_GOTHIC_28_BOLD
-#define VALUE_CAP_TOP 10
-#define VALUE_CAP_HEIGHT 18
+// Digits and capitals start CAP_TOP rows below the top of the text box and are
+// CAP_HEIGHT rows tall. Measured on the gabbro emulator.
+// The number is in Roboto Bold, bundled in resources/fonts, to match the time.
+#define VALUE_FONT_RESOURCE RESOURCE_ID_FONT_ROBOTO_BOLD_30
+#define VALUE_CAP_TOP 8
+#define VALUE_CAP_HEIGHT 22
 #define LABEL_FONT FONT_KEY_GOTHIC_14_BOLD
 #define LABEL_CAP_TOP 5
 #define LABEL_CAP_HEIGHT 9
-#define LABEL_GAP 6  // Between the number and the label.
+#define LABEL_GAP 8  // Between the number and the label.
 
 // Sleep is shown from SLEEP_FROM_HOUR until STEPS_FROM_HOUR, local time.
 #define SLEEP_FROM_HOUR 21
@@ -20,6 +21,8 @@ typedef struct {
   GPoint centre;  // Display centre, in the layer's own coordinates.
   uint16_t radius;
   const TileColors *colors;
+  GFont value_font;
+  GFont label_font;
   bool sleep;
   char value[16];
 } TileData;
@@ -28,10 +31,9 @@ static TileData *prv_data(Layer *tile) {
   return layer_get_data(tile);
 }
 
-static void prv_draw_text(GContext *ctx, const char *text, const char *font_key, GRect bounds,
-                          int16_t cap_y, int16_t cap_top) {
-  GFont font = fonts_get_system_font(font_key);
-  GRect box = GRect(0, cap_y - cap_top, bounds.size.w, cap_top * 3);
+static void prv_draw_text(GContext *ctx, const char *text, GFont font, GRect bounds, int16_t cap_y,
+                          int16_t cap_top) {
+  GRect box = GRect(0, cap_y - cap_top, bounds.size.w, bounds.size.h);
   graphics_draw_text(ctx, text, font, box, GTextOverflowModeTrailingEllipsis,
                      GTextAlignmentCenter, NULL);
 }
@@ -53,8 +55,9 @@ static void prv_update(Layer *tile, GContext *ctx) {
   int16_t label_y = value_y + VALUE_CAP_HEIGHT + LABEL_GAP;
 
   graphics_context_set_text_color(ctx, data->colors->text);
-  prv_draw_text(ctx, data->value, VALUE_FONT, bounds, value_y, VALUE_CAP_TOP);
-  prv_draw_text(ctx, data->sleep ? "SLEEP" : "STEPS", LABEL_FONT, bounds, label_y, LABEL_CAP_TOP);
+  prv_draw_text(ctx, data->value, data->value_font, bounds, value_y, VALUE_CAP_TOP);
+  prv_draw_text(ctx, data->sleep ? "SLEEP" : "STEPS", data->label_font, bounds, label_y,
+                LABEL_CAP_TOP);
 }
 
 Layer *tile_create(GRect frame, GPoint display_centre, uint16_t radius, const TileColors *colors) {
@@ -66,6 +69,8 @@ Layer *tile_create(GRect frame, GPoint display_centre, uint16_t radius, const Ti
     .centre = GPoint(display_centre.x - frame.origin.x, display_centre.y - frame.origin.y),
     .radius = radius,
     .colors = colors,
+    .value_font = fonts_load_custom_font(resource_get_handle(VALUE_FONT_RESOURCE)),
+    .label_font = fonts_get_system_font(LABEL_FONT),
     .value = "--",
   };
   layer_set_update_proc(tile, prv_update);
@@ -73,6 +78,10 @@ Layer *tile_create(GRect frame, GPoint display_centre, uint16_t radius, const Ti
 }
 
 void tile_destroy(Layer *tile) {
+  if (!tile) {
+    return;
+  }
+  fonts_unload_custom_font(prv_data(tile)->value_font);
   layer_destroy(tile);
 }
 
