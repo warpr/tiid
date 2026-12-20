@@ -13,8 +13,8 @@
 #define HOURS_MINUTES_TOP_PADDING 14
 
 // Space between the health tile and the time above it, and the band around it.
-#define TILE_GAP_BELOW_TIME 6
-#define TILE_GAP_TO_BAND 4
+#define TILE_GAP_BELOW_TIME 8
+#define TILE_GAP_TO_BAND 6
 
 typedef struct {
   GColor background;

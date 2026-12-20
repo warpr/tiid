@@ -8,7 +8,7 @@
 #define LABEL_FONT FONT_KEY_GOTHIC_14_BOLD
 #define LABEL_CAP_TOP 5
 #define LABEL_CAP_HEIGHT 9
-#define LABEL_GAP 4  // Between the number and the label.
+#define LABEL_GAP 6  // Between the number and the label.
 
 // Sleep is shown from SLEEP_FROM_HOUR until STEPS_FROM_HOUR, local time.
 #define SLEEP_FROM_HOUR 21
