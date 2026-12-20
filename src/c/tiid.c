@@ -2,6 +2,7 @@
 
 #include "band.h"
 #include "tile.h"
+#include "top_tile.h"
 #include "zones.h"
 
 // Pixels to push the seconds down so their baseline lines up with HH:MM.
@@ -12,14 +13,15 @@
 // vertically. Also tuned on the gabbro emulator.
 #define HOURS_MINUTES_TOP_PADDING 14
 
-// Space between the health tile and the time above it, and the band around it.
-#define TILE_GAP_BELOW_TIME 8
+// Space between the tiles and the time, and between the tiles and the band.
+#define TILE_GAP_TO_TIME 8
 #define TILE_GAP_TO_BAND 6
 
 typedef struct {
   GColor background;
   GColor foreground;
   TileColors tile;
+  TopTileColors top_tile;
 } Theme;
 
 static const Theme s_dark_theme = {
@@ -30,6 +32,11 @@ static const Theme s_dark_theme = {
     .steps_background = {.argb = GColorMayGreenARGB8},
     .text = {.argb = GColorBlackARGB8},
   },
+  .top_tile = {
+    .background = {.argb = GColorRajahARGB8},
+    .text = {.argb = GColorBlackARGB8},
+    .low_battery = {.argb = GColorDarkCandyAppleRedARGB8},
+  },
 };
 
 static const Theme *s_theme = &s_dark_theme;
@@ -37,7 +44,8 @@ static const Theme *s_theme = &s_dark_theme;
 static Window *s_window;
 static Layer *s_time_layer;
 static Layer *s_tile;
-static int s_tile_minute = -1;  // The minute the tile's numbers are from.
+static int s_tiles_minute = -1;  // The minute the tiles' health data and date are from.
+static Layer *s_top_tile;
 static GFont s_hours_minutes_font;
 static GFont s_seconds_font;
 
@@ -115,9 +123,14 @@ static void prv_update_time(struct tm *now) {
   strftime(s_seconds, sizeof(s_seconds), ".%S", now);
   layer_mark_dirty(s_time_layer);
 
-  if (s_tile && now->tm_min != s_tile_minute) {
-    tile_refresh(s_tile, now);
-    s_tile_minute = now->tm_min;
+  if (now->tm_min != s_tiles_minute) {
+    if (s_tile) {
+      tile_refresh(s_tile, now);
+    }
+    if (s_top_tile) {
+      top_tile_set_date(s_top_tile, now);
+    }
+    s_tiles_minute = now->tm_min;
   }
 }
 
@@ -135,6 +148,12 @@ static void prv_set_show_seconds(bool show) {
   s_show_seconds = show;
   tick_timer_service_subscribe(show ? SECOND_UNIT : MINUTE_UNIT, prv_tick_handler);
   prv_update_time_now();
+}
+
+static void prv_battery_handler(BatteryChargeState battery) {
+  if (s_top_tile) {
+    top_tile_set_battery(s_top_tile, battery);
+  }
 }
 
 static void prv_backlight_handler(bool on) {
@@ -155,19 +174,33 @@ static void prv_window_load(Window *window) {
 
   // The tile fills the space between the bottom of the digits and the band.
   int16_t text_height = prv_text_size("00:00", s_hours_minutes_font, bounds).h;
-  int16_t tile_top = prv_hours_minutes_y(bounds, text_height) + text_height + TILE_GAP_BELOW_TIME;
+  int16_t text_top = prv_hours_minutes_y(bounds, text_height);
+  int16_t digits_top = text_top + HOURS_MINUTES_TOP_PADDING;
+  int16_t tile_top = text_top + text_height + TILE_GAP_TO_TIME;
   s_tile = tile_create(GRect(0, tile_top, bounds.size.w, bounds.size.h - tile_top),
                        grect_center_point(&bounds), BAND_INNER_RADIUS - TILE_GAP_TO_BAND,
                        &s_theme->tile);
-  s_tile_minute = -1;
   if (s_tile) {
     layer_add_child(window_layer, s_tile);
   }
+
+  // The top tile mirrors it: from the band down to just above the digits.
+  int16_t top_tile_bottom = digits_top - TILE_GAP_TO_TIME;
+  s_top_tile = top_tile_create(GRect(0, 0, bounds.size.w, top_tile_bottom),
+                               grect_center_point(&bounds), BAND_INNER_RADIUS - TILE_GAP_TO_BAND,
+                               &s_theme->top_tile);
+  if (s_top_tile) {
+    top_tile_set_battery(s_top_tile, battery_state_service_peek());
+    layer_add_child(window_layer, s_top_tile);
+  }
+  s_tiles_minute = -1;
 }
 
 static void prv_window_unload(Window *window) {
   tile_destroy(s_tile);
   s_tile = NULL;
+  top_tile_destroy(s_top_tile);
+  s_top_tile = NULL;
   layer_destroy(s_time_layer);
   gbitmap_destroy(s_band);
   s_band = NULL;
@@ -182,12 +215,14 @@ static void prv_init(void) {
   });
   window_stack_push(s_window, false);
 
+  battery_state_service_subscribe(prv_battery_handler);
   backlight_service_subscribe(prv_backlight_handler);
   prv_set_show_seconds(light_is_on());
 }
 
 static void prv_deinit(void) {
   backlight_service_unsubscribe();
+  battery_state_service_unsubscribe();
   tick_timer_service_unsubscribe();
   window_destroy(s_window);
 }
