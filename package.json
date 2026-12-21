@@ -1,6 +1,6 @@
 {
   "name": "tiid",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Kuno Woudt <kuno@frob.nl>",
   "description": "A watchface showing sleep duration, steps and six time zones",
   "license": "AGPL-3.0-or-later",
