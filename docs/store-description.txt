@@ -7,5 +7,3 @@ You can choose the time zones, and when the night starts and ends, on the settin
 By day it has a light theme and shows your steps. At night it has a dark theme and shows how long you've slept. The battery level, date and week number are above the time.
 
 Privacy: tiid reads your steps and sleep only to show them on your watch. It doesn't collect or share any data. Your settings stay on your phone and watch.
-
-tiid is open source: https://github.com/warpr/tiid
