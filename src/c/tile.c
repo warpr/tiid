@@ -93,6 +93,33 @@ static bool prv_available(HealthMetric metric, time_t start, time_t end) {
          HealthServiceAccessibilityMaskAvailable;
 }
 
+typedef struct {
+  time_t start;
+  time_t end;
+  time_t seconds;
+} SleepSum;
+
+static bool prv_add_sleep(HealthActivity activity, time_t start, time_t end, void *context) {
+  SleepSum *sum = context;
+  // Sessions that overlap the window's edges only count the part inside it.
+  time_t from = start > sum->start ? start : sum->start;
+  time_t to = end < sum->end ? end : sum->end;
+  if (to > from) {
+    sum->seconds += to - from;
+  }
+  return true;
+}
+
+// health_service_sum() weights whole-day totals by the length of the range, so a
+// range that starts yesterday evening adds part of yesterday's sleep. Summing the
+// sleep sessions themselves matches the Pebble app.
+static int prv_sleep_minutes(time_t start, time_t end) {
+  SleepSum sum = {.start = start, .end = end};
+  health_service_activities_iterate(HealthActivitySleep, start, end,
+                                    HealthIterationDirectionFuture, prv_add_sleep, &sum);
+  return sum.seconds / 60;
+}
+
 void tile_refresh(Layer *tile, const struct tm *now, Night night) {
   TileData *data = prv_data(tile);
   time_t end = time(NULL);
@@ -106,7 +133,7 @@ void tile_refresh(Layer *tile, const struct tm *now, Night night) {
     int night_start_hour = now->tm_hour - night_hours_since_start(night, now->tm_hour);
     time_t start = today + (night_start_hour - SLEEP_HOURS_BEFORE_NIGHT) * SECONDS_PER_HOUR;
     if (prv_available(HealthMetricSleepSeconds, start, end)) {
-      int minutes = health_service_sum(HealthMetricSleepSeconds, start, end) / 60;
+      int minutes = prv_sleep_minutes(start, end);
       snprintf(data->value, sizeof(data->value), "%dh %dm", minutes / 60, minutes % 60);
     }
   } else if (prv_available(HealthMetricStepCount, today, end)) {
